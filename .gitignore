@@ -1,0 +1,17 @@
+.gradle
+build
+.kotlin
+.claude
+app/build
+
+# Signing
+keystore.jks
+*.keystore
+keystore.properties
+local.properties
+
+# IDE / Language Server
+*.iml
+.idea
+kls_database.db
+*.hprof
