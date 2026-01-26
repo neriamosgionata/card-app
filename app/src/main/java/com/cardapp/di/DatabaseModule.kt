@@ -26,6 +26,7 @@ object DatabaseModule {
             CardAppDatabase::class.java,
             CardAppDatabase.DATABASE_NAME
         )
+            .addMigrations(CardAppDatabase.MIGRATION_1_2)
             .fallbackToDestructiveMigration()
             .build()
     }

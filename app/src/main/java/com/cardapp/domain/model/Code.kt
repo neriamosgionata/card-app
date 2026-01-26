@@ -9,6 +9,7 @@ data class Code(
     val type: CodeType,
     val categoryId: String? = null,
     val notes: String? = null,
+    val iconUri: String? = null,
     val isFavorite: Boolean = false,
     val syncStatus: SyncStatus = SyncStatus.PENDING_UPLOAD,
     val createdAt: Long = System.currentTimeMillis(),

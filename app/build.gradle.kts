@@ -126,6 +126,9 @@ dependencies {
     // ZXing for barcode generation
     implementation(libs.zxing.core)
 
+    // Coil for image loading
+    implementation(libs.coil.compose)
+
     // Kotlinx Serialization
     implementation(libs.kotlinx.serialization.json)
 

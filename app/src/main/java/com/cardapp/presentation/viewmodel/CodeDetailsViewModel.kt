@@ -57,17 +57,28 @@ class CodeDetailsViewModel @Inject constructor(
         _isEditing.value = false
     }
 
-    fun updateCode(displayName: String, notes: String?, categoryId: String?) {
+    fun updateCode(displayName: String, notes: String?, categoryId: String?, iconUri: String? = null) {
         viewModelScope.launch {
             codeFlow.value?.let { code ->
                 updateCodeUseCase(
                     code.copy(
                         displayName = displayName,
                         notes = notes,
-                        categoryId = categoryId
+                        categoryId = categoryId,
+                        iconUri = iconUri ?: code.iconUri
                     )
                 )
                 _isEditing.value = false
+            }
+        }
+    }
+
+    fun updateIcon(iconUri: String?) {
+        viewModelScope.launch {
+            codeFlow.value?.let { code ->
+                updateCodeUseCase(
+                    code.copy(iconUri = iconUri)
+                )
             }
         }
     }

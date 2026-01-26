@@ -28,6 +28,7 @@ data class CodeBackup(
     val type: String,
     val categoryId: String?,
     val notes: String?,
+    val iconUri: String? = null,
     val isFavorite: Boolean,
     val createdAt: Long,
     val updatedAt: Long
@@ -39,6 +40,7 @@ data class CodeBackup(
         type = try { CodeType.valueOf(type) } catch (e: Exception) { CodeType.UNKNOWN },
         categoryId = categoryId,
         notes = notes,
+        iconUri = iconUri,
         isFavorite = isFavorite,
         syncStatus = SyncStatus.SYNCED,
         createdAt = createdAt,
@@ -53,6 +55,7 @@ data class CodeBackup(
             type = code.type.name,
             categoryId = code.categoryId,
             notes = code.notes,
+            iconUri = code.iconUri,
             isFavorite = code.isFavorite,
             createdAt = code.createdAt,
             updatedAt = code.updatedAt
