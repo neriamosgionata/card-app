@@ -126,11 +126,6 @@ dependencies {
     // ZXing for barcode generation
     implementation(libs.zxing.core)
 
-    // Google Sign-In & Drive
-    implementation(libs.play.services.auth)
-    implementation(libs.google.api.client.android)
-    implementation(libs.google.api.services.drive)
-
     // Kotlinx Serialization
     implementation(libs.kotlinx.serialization.json)
 
@@ -143,11 +138,6 @@ dependencies {
     // Coroutines
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
-    implementation(libs.kotlinx.coroutines.play.services)
-
-    // Coil for image loading (v3.x)
-    implementation(libs.coil.compose)
-    implementation(libs.coil.network.okhttp)
 
     // Glance (Widgets)
     implementation(libs.androidx.glance.appwidget)
