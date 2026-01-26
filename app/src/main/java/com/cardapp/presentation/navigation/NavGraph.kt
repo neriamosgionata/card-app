@@ -9,6 +9,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.cardapp.presentation.screens.categories.CategoriesScreen
 import com.cardapp.presentation.screens.details.CodeDetailsScreen
+import com.cardapp.presentation.screens.fullscreen.FullscreenBarcodeScreen
 import com.cardapp.presentation.screens.generator.GeneratorScreen
 import com.cardapp.presentation.screens.home.HomeScreen
 import com.cardapp.presentation.screens.scanner.ScannerScreen
@@ -103,6 +104,24 @@ fun NavGraph(
         ) { backStackEntry ->
             val codeId = backStackEntry.arguments?.getString(Screen.CODE_ID_ARG) ?: return@composable
             CodeDetailsScreen(
+                codeId = codeId,
+                onNavigateBack = {
+                    navController.popBackStack()
+                },
+                onNavigateToFullscreen = {
+                    navController.navigate(Screen.FullscreenBarcode.createRoute(codeId))
+                }
+            )
+        }
+
+        composable(
+            route = Screen.FullscreenBarcode.route,
+            arguments = listOf(
+                navArgument(Screen.CODE_ID_ARG) { type = NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val codeId = backStackEntry.arguments?.getString(Screen.CODE_ID_ARG) ?: return@composable
+            FullscreenBarcodeScreen(
                 codeId = codeId,
                 onNavigateBack = {
                     navController.popBackStack()

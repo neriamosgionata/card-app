@@ -2,6 +2,7 @@ package com.cardapp.presentation.screens.details
 
 import android.content.Intent
 import android.graphics.Bitmap
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,6 +66,7 @@ import java.util.Locale
 fun CodeDetailsScreen(
     codeId: String,
     onNavigateBack: () -> Unit,
+    onNavigateToFullscreen: () -> Unit = {},
     viewModel: CodeDetailsViewModel = hiltViewModel()
 ) {
     val code by viewModel.codeFlow.collectAsStateWithLifecycle()
@@ -142,6 +144,7 @@ fun CodeDetailsScreen(
         } else {
             CodeDetailsContent(
                 code = currentCode,
+                onBarcodeClick = onNavigateToFullscreen,
                 modifier = Modifier.padding(paddingValues)
             )
         }
@@ -174,6 +177,7 @@ fun CodeDetailsScreen(
 @Composable
 private fun CodeDetailsContent(
     code: Code,
+    onBarcodeClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -189,14 +193,25 @@ private fun CodeDetailsContent(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(250.dp),
+                .height(250.dp)
+                .clickable { onBarcodeClick() },
             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
-            BarcodeImage(
-                value = code.rawValue,
-                codeType = code.type,
-                modifier = Modifier.fillMaxSize()
-            )
+            Box {
+                BarcodeImage(
+                    value = code.rawValue,
+                    codeType = code.type,
+                    modifier = Modifier.fillMaxSize()
+                )
+                Text(
+                    text = "Tap for fullscreen",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 8.dp)
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(24.dp))

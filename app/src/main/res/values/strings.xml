@@ -67,6 +67,9 @@
     <string name="settings_about">About</string>
     <string name="settings_version">Version</string>
 
+    <!-- Widget -->
+    <string name="widget_description">Quick access to your favorite barcodes and QR codes</string>
+
     <!-- Common -->
     <string name="action_cancel">Cancel</string>
     <string name="action_confirm">Confirm</string>

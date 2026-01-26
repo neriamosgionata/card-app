@@ -103,6 +103,10 @@ class ScannerViewModel @Inject constructor(
         _uiState.update { it.copy(error = null) }
     }
 
+    fun setError(message: String) {
+        _uiState.update { it.copy(error = message) }
+    }
+
     private fun generateDisplayName(barcode: Barcode): String {
         return when (barcode.valueType) {
             Barcode.TYPE_URL -> barcode.url?.title ?: barcode.rawValue?.take(30) ?: "URL"

@@ -16,6 +16,10 @@ sealed class Screen(val route: String) {
         fun createRoute(codeId: String) = "code/$codeId/edit"
     }
 
+    data object FullscreenBarcode : Screen("code/{codeId}/fullscreen") {
+        fun createRoute(codeId: String) = "code/$codeId/fullscreen"
+    }
+
     companion object {
         const val CODE_ID_ARG = "codeId"
     }

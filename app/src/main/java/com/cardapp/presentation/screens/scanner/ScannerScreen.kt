@@ -2,9 +2,11 @@ package com.cardapp.presentation.screens.scanner
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.util.Size
 import android.view.ViewGroup
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
@@ -25,12 +27,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -103,6 +107,42 @@ fun ScannerScreen(
         hasCameraPermission = granted
     }
 
+    var isProcessingImage by remember { mutableStateOf(false) }
+
+    val imagePickerLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        uri?.let {
+            isProcessingImage = true
+            try {
+                val image = InputImage.fromFilePath(context, it)
+                val options = BarcodeScannerOptions.Builder()
+                    .setBarcodeFormats(Barcode.FORMAT_ALL_FORMATS)
+                    .build()
+                val scanner = BarcodeScanning.getClient(options)
+
+                scanner.process(image)
+                    .addOnSuccessListener { barcodes ->
+                        isProcessingImage = false
+                        barcodes.firstOrNull()?.let { barcode ->
+                            if (uiState.isScanning) {
+                                viewModel.onBarcodeScanned(barcode)
+                            }
+                        } ?: run {
+                            viewModel.setError("No barcode found in the image")
+                        }
+                    }
+                    .addOnFailureListener { e ->
+                        isProcessingImage = false
+                        viewModel.setError("Failed to process image: ${e.message}")
+                    }
+            } catch (e: Exception) {
+                isProcessingImage = false
+                viewModel.setError("Failed to load image: ${e.message}")
+            }
+        }
+    }
+
     LaunchedEffect(Unit) {
         if (!hasCameraPermission) {
             permissionLauncher.launch(Manifest.permission.CAMERA)
@@ -154,14 +194,37 @@ fun ScannerScreen(
                     )
                 }
 
-                Text(
-                    text = "Point camera at a barcode",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = Color.White,
+                Column(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(bottom = 100.dp)
-                )
+                        .padding(bottom = 48.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = "Point camera at a barcode",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = Color.White
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    FilledTonalButton(
+                        onClick = {
+                            imagePickerLauncher.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        },
+                        enabled = !isProcessingImage && uiState.isScanning
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Image,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.size(8.dp))
+                        Text(if (isProcessingImage) "Processing..." else "Pick from Gallery")
+                    }
+                }
             } else {
                 EmptyState(
                     icon = Icons.Default.QrCodeScanner,
