@@ -18,10 +18,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.CloudDone
+import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -47,6 +52,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cardapp.data.backup.BackupData
 import com.cardapp.presentation.viewmodel.SettingsViewModel
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,6 +76,12 @@ fun SettingsScreen(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
         uri?.let { viewModel.importBackup(it) }
+    }
+
+    val driveFolderLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocumentTree()
+    ) { uri ->
+        uri?.let { viewModel.linkDriveFolder(it) }
     }
 
     LaunchedEffect(uiState.message) {
@@ -152,6 +166,62 @@ fun SettingsScreen(
                     onClick = { importLauncher.launch(arrayOf(BackupData.BACKUP_MIME_TYPE, "*/*")) },
                     enabled = !uiState.isProcessing
                 )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            SettingsSection(title = "Google Drive") {
+                if (uiState.driveState.isLinked) {
+                    SettingsItem(
+                        icon = Icons.Default.CloudDone,
+                        title = "Drive Folder Linked",
+                        subtitle = uiState.driveState.lastBackupTimestamp?.let { ts ->
+                            "Last backup: ${SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault()).format(Date(ts))}"
+                        } ?: "No backup yet",
+                        showArrow = false,
+                        onClick = {}
+                    )
+
+                    SettingsItem(
+                        icon = Icons.Default.CloudUpload,
+                        title = "Backup to Drive",
+                        subtitle = "Upload your data to Google Drive",
+                        onClick = { viewModel.backupToDrive() },
+                        enabled = !uiState.isProcessing,
+                        trailing = {
+                            if (uiState.isProcessing) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(24.dp),
+                                    strokeWidth = 2.dp
+                                )
+                            }
+                        }
+                    )
+
+                    SettingsItem(
+                        icon = Icons.Default.CloudDownload,
+                        title = "Restore from Drive",
+                        subtitle = "Download and restore your backup",
+                        onClick = { viewModel.restoreFromDrive() },
+                        enabled = !uiState.isProcessing
+                    )
+
+                    SettingsItem(
+                        icon = Icons.Default.LinkOff,
+                        title = "Unlink Drive Folder",
+                        subtitle = "Disconnect from Google Drive",
+                        onClick = { viewModel.unlinkDriveFolder() },
+                        enabled = !uiState.isProcessing
+                    )
+                } else {
+                    SettingsItem(
+                        icon = Icons.Default.Cloud,
+                        title = "Link Google Drive Folder",
+                        subtitle = "Select a folder on Google Drive for backups",
+                        onClick = { driveFolderLauncher.launch(null) },
+                        enabled = !uiState.isProcessing
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(24.dp))

@@ -135,6 +135,9 @@ dependencies {
     // DataStore
     implementation(libs.androidx.datastore.preferences)
 
+    // DocumentFile (SAF helper for Google Drive backup)
+    implementation("androidx.documentfile:documentfile:1.0.1")
+
     // WorkManager
     implementation(libs.androidx.work.runtime.ktx)
 
